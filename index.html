@@ -144,7 +144,9 @@ footer{text-align:center;color:#5f6880;font-size:12px;padding:26px 0 4px}
 </div>
 
 <script type="module">
-import { resolveInputLive, normalizeCommand, fetchReport, diffWatch, fmtUsd, parseCompare, compareVerdict } from './src/agent.mjs';
+// Cache-bust: Pages serves max-age=600; a stale cached agent.mjs missing new
+// exports kills the whole module (blank chat). Bump ?v= on every agent.mjs change.
+import { resolveInputLive, normalizeCommand, fetchReport, diffWatch, fmtUsd, parseCompare, compareVerdict } from './src/agent.mjs?v=20261211c';
 const chat=document.querySelector('#chat'), watchEl=document.querySelector('#watch'), askBtn=document.querySelector('#ask');
 const LOGOS={
  SOL:'https://coin-images.coingecko.com/coins/images/21629/large/solana.jpg?1696520989',
