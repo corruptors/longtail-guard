@@ -112,7 +112,7 @@ export async function fetchReport(address) {
   const scored = scoreToken(report);
   if (liveSource !== 'CoinGecko') {
     // Fallback sources carry no security fields: unknown authority must
-    // never read as "revoked / no red flags". Cap below Looks OK.
+    // never read as "revoked / no red flags". Cap below Looks Good.
     scored.flags = ['CoinGecko security data unreachable — mint/freeze/holder checks unavailable, treat with caution', ...scored.flags];
     scored.score = Math.min(scored.score, 74);
     scored.verdict = scored.score >= 45 ? 'Caution' : 'High risk';
