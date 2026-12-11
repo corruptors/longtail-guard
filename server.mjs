@@ -7,7 +7,8 @@ http.createServer(async(req,res)=>{
     const r=await fetch(`https://pro-api.coingecko.com/api/v3/${path}`,{headers:process.env.COINGECKO_API_KEY?{'x-cg-pro-api-key':process.env.COINGECKO_API_KEY}:{}});
     res.writeHead(r.status,{'content-type':'application/json'}); return res.end(await r.text());
   }
-  const file=req.url==='/'?'index.html':req.url.slice(1);
+  const path=req.url.split('?')[0];
+  const file=path==='/'?'index.html':path.slice(1);
   try{const body=await readFile(join(process.cwd(),file));res.writeHead(200,{'content-type':types[extname(file)]||'application/octet-stream'});res.end(body)}
   catch{res.writeHead(404);res.end('not found')}
 }).listen(process.env.PORT||8787,()=>console.log('Longtail Guard http://localhost:'+(process.env.PORT||8787)));
