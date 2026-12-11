@@ -1,5 +1,5 @@
 import test from 'node:test'; import assert from 'node:assert';
-import {resolveInput,normalizeCommand,diffWatch,TICKERS,extractSearchQuery,pickSearchCandidate} from '../src/agent.mjs';
+import {resolveInput,normalizeCommand,diffWatch,TICKERS,extractSearchQuery,pickSearchCandidate,parseCompare,compareVerdict} from '../src/agent.mjs';
 import {scoreToken} from '../src/verdict.mjs';
 test('resolve ticker and mint',()=>{assert.equal(resolveInput('check BONK'),TICKERS.BONK);assert.equal(resolveInput(TICKERS.SOL),TICKERS.SOL);assert.equal(resolveInput('hello'),null)});
 test('scoring deductions',()=>{assert.equal(scoreToken({mintAuthority:true,freezeAuthority:false,liquidityUsd:1000,top10HolderPct:60,poolAgeHours:0.5}).score,15)});
@@ -22,4 +22,14 @@ test('search ranking picks deepest exact symbol over copycats',()=>{
  const best=pickSearchCandidate(j,'TRUMP');
  assert.equal(best.address,official);
  assert.equal(best.exactSymbolAlternatives,1);
+});
+
+test('compare parsing and verdict',()=>{
+ assert.deepEqual(parseCompare('Compare BONK vs WIF'),['BONK','WIF']);
+ assert.deepEqual(parseCompare('bonk versus wif'),['bonk','wif']);
+ assert.equal(parseCompare('Check BONK'),null);
+ assert.equal(normalizeCommand('compare bonk vs wif'),'Compare BONK vs WIF');
+ const v=compareVerdict({symbol:'BONK',score:90,liquidityUsd:186900,top10HolderPct:20,mintAuthority:false,freezeAuthority:false},
+   {symbol:'WIF',score:90,liquidityUsd:3220000,top10HolderPct:30,mintAuthority:false,freezeAuthority:false});
+ assert.match(v,/Dead heat/); assert.match(v,/WIF has deeper liquidity/); assert.match(v,/BONK holders are more spread/);
 });
