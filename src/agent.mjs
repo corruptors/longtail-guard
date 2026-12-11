@@ -43,6 +43,19 @@ async function getJson(url, label, diag) {
   }
   return null;
 }
+// Display normalisation for the user bubble: the command verb always
+// shows with a capital first letter ("Check BONK", "Watch SKR") however
+// it was typed. A bare ticker is upper-cased; a mint address keeps its
+// exact base58 case (case-sensitive), so it is never touched.
+export function normalizeCommand(text) {
+  const t = String(text ?? '').trim().replace(/\s+/g, ' ');
+  const m = t.match(/^(check|watch)\b[:\s]*(.*)$/i);
+  if (!m) return t;
+  const verb = m[1].toLowerCase() === 'check' ? 'Check' : 'Watch';
+  let rest = (m[2] || '').trim();
+  if (/^[a-z]{2,10}$/i.test(rest)) rest = rest.toUpperCase();
+  return rest ? `${verb} ${rest}` : verb;
+}
 export function resolveInput(text) {
   const mint = (text || '').match(/[1-9A-HJ-NP-Za-km-z]{32,44}/)?.[0];
   if (mint && isSolanaAddress(mint)) return mint;
