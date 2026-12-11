@@ -65,8 +65,9 @@ main{display:grid;grid-template-columns:1fr 300px;gap:16px;align-items:start}
 .flags li{padding:9px 12px;border-radius:12px;margin-top:7px;font-size:13.5px;background:rgba(255,92,122,.08);border:1px solid rgba(255,92,122,.25)}
 .flags li.ok{background:rgba(20,241,149,.08);border-color:rgba(20,241,149,.3)}
 .src{margin-top:12px;font-size:12px;color:#8791A6}.src a{color:#b7a6ff;text-decoration:none}.src a:hover{text-decoration:underline}
-.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
-.chip{display:flex;align-items:center;gap:8px;background:rgba(8,7,13,.6);color:#EEF1F7;border:1px solid #2b2742;border-radius:99px;padding:7px 14px 7px 8px;font-weight:750;font-size:13.5px;cursor:pointer;transition:.22s}
+.chips{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px}
+.chip{display:flex;align-items:center;justify-content:center;gap:7px;background:rgba(8,7,13,.6);color:#EEF1F7;border:1px solid #2b2742;border-radius:99px;padding:7px 6px;font-weight:750;font-size:13.5px;cursor:pointer;transition:.22s;min-width:0}
+@media(max-width:560px){.chip{font-size:12.5px;gap:5px;padding:6px 2px}.chips .chip img{width:21px;height:21px}}
 .chip img{width:24px;height:24px;border-radius:50%;object-fit:cover}
 .chip:hover{border-color:#9945FF;transform:translateY(-2px);box-shadow:0 8px 22px rgba(153,69,255,.35)}
 form{display:flex;gap:10px;margin-top:14px}
@@ -138,14 +139,16 @@ const LOGOS={
  SKR:'https://coin-images.coingecko.com/coins/images/70974/large/seeker-logo.jpg?1764922774',
  WIF:'https://coin-images.coingecko.com/coins/images/33566/large/dogwifhat.jpg?1702499428',
  USDC:'https://coin-images.coingecko.com/coins/images/6319/large/USDC.png?1769615602',
- JUP:'https://coin-images.coingecko.com/coins/images/34188/large/jup.png?1704266489'};
+ JUP:'https://coin-images.coingecko.com/coins/images/34188/large/jup.png?1704266489',
+ TRUMP:'https://coin-images.coingecko.com/coins/images/53746/large/trump.png?1737171561',
+ PENGU:'https://coin-images.coingecko.com/coins/images/52622/large/PUDGY_PENGUINS_PENGU_PFP.png?1733809110'};
 let watch=[]; try{watch=JSON.parse(localStorage.getItem('longtail-guard-watch')||'[]')}catch{}
 let logoSeq=0;
 const logoIcon=()=>{const id='lgic'+(++logoSeq);return `<svg class="logo-ic" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9945FF"/><stop offset="1" stop-color="#14F195"/></linearGradient></defs><circle cx="50" cy="50" r="42" fill="none" stroke="url(#${id})" stroke-width="9" stroke-linecap="round" stroke-dasharray="256 8" transform="rotate(-38 50 50)"/><path d="M50 28l18 7v15c0 12-8 19-18 24-10-5-18-12-18-24V35z" fill="none" stroke="#EEF1F7" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const add=(html,cls='agent plain')=>{const d=document.createElement('div');d.className='msg '+cls;d.innerHTML=html;chat.append(d);chat.scrollTop=chat.scrollHeight;return d};
 add(`I'm <b>Longtail Guard</b> ${logoIcon()} Give me any ticker, token name or Solana mint and I'll write a grounded due-diligence memo from CoinGecko onchain data — score, red flags, liquidity, holders, authorities. Try <b>“Check TRUMP”</b> or <b>“Watch SKR”</b>.`);
-document.querySelector('#chips').innerHTML=['SOL','BONK','SKR','WIF','USDC','JUP'].map(s=>
+document.querySelector('#chips').innerHTML=['SOL','BONK','SKR','WIF','USDC','JUP','TRUMP','PENGU'].map(s=>
  `<button class="chip" data-q="Check ${s}"><img src="${LOGOS[s]}" alt="" loading="lazy" onerror="this.remove()">${s}</button>`).join('');
 function renderWatch(){
  watchEl.innerHTML=watch.length?watch.map(w=>`<div class="watch">${w.imageUrl?`<img src="${esc(w.imageUrl)}" alt="" onerror="this.remove()">`:''}<div><b>${esc(w.symbol)}</b><br><small>${fmtUsd(w.liquidityUsd)} liquidity · ${new Date(w.checkedAt).toLocaleTimeString()}</small></div><div class="sc">${w.score}<small>/100</small></div></div>`).join('')
