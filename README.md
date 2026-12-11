@@ -6,10 +6,10 @@ Long Tail hackathon entry — **AI Agents track** (Superteam Earn × CoinGecko).
 
 **Live demo:** https://corruptors.github.io/longtail-guard/ · **Repo:** https://github.com/corruptors/longtail-guard
 
-Longtail Guard is a token due-diligence agent for Solana long-tail tokens. Ask `Check BONK`, `Watch SKR`, or paste any mint address: the agent fetches live CoinGecko onchain data, runs the transparent TailCheck scoring engine (reused from [tailcheck-seeker](https://github.com/corruptors/tailcheck-seeker), the Seeker app), and writes a short memo where every number is traceable to its source — no invented figures.
+Longtail Guard is a token due-diligence agent for Solana long-tail tokens. Ask `Check TRUMP` (any ticker or token name — resolved live through CoinGecko/GeckoTerminal pool search on Solana, deepest exact-match pool wins over copycats), `Watch SKR`, or paste any mint address: the agent fetches live CoinGecko onchain data, runs the transparent TailCheck scoring engine (reused from [tailcheck-seeker](https://github.com/corruptors/tailcheck-seeker), the Seeker app), and writes a short memo where every number is traceable to its source — no invented figures.
 
 ## What it does
-- **Chat due diligence** — ticker or mint in, 0–100 safety score + plain-language red flags out
+- **Chat due diligence** — any ticker, token name or mint in, 0–100 safety score + plain-language red flags out
 - **CoinGecko at the core** — token info (mint/freeze authority, holder distribution, logo), deepest-pool liquidity, 24h volume, price, pool age; attributed in every memo ("Data by CoinGecko")
 - **Watchlist monitoring** — `Watch SKR` saves a token; re-check flags liquidity drops >30%, authority changes, and score moves ≥10
 - **Verify links** — every memo links to GeckoTerminal (CoinGecko) and Solscan
@@ -19,7 +19,7 @@ Longtail Guard is a token due-diligence agent for Solana long-tail tokens. Ask `
 ```bash
 npm start          # http://localhost:8787
 npm test           # unit tests
-npm run live       # live endpoint test: SOL, BONK, SKR memos
+npm run live       # live endpoint test: TRUMP search + SOL, BONK, SKR memos
 ```
 No build step, no dependencies. `index.html` + `src/agent.mjs` run as-is on any static host.
 
@@ -27,6 +27,7 @@ No build step, no dependencies. `index.html` + `src/agent.mjs` run as-is on any 
 No CoinGecko key ships in the frontend or repo. Live data uses CoinGecko's public GeckoTerminal onchain API. For Analyst-plan capacity, `server.mjs` proxies `/api/coingecko/*` and injects `COINGECKO_API_KEY` server-side only (see `.env.example`).
 
 ## CoinGecko endpoints used
+- `GET /search/pools?query={ticker}&network=solana&include=base_token,quote_token` — any-ticker/name resolution to a Solana mint
 - `GET /networks/solana/tokens/{address}/info` — security, holders, identity
 - `GET /networks/solana/tokens/{address}/pools` — deepest pool liquidity/volume/age
 - `GET /networks/solana/tokens/{address}` — identity fallback
