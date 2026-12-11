@@ -29,7 +29,7 @@ nav{display:flex;justify-content:space-between;align-items:center;gap:12px;paddi
 .stat b{font-size:20px;display:block}.stat span{font-size:11px;color:#8791A6;text-transform:uppercase;letter-spacing:.08em}
 main{display:grid;grid-template-columns:1fr 300px;gap:16px;align-items:start}
 @media(max-width:820px){main{grid-template-columns:1fr}}
-@media(max-width:560px){nav{padding:16px 0;gap:10px}.brand{font-size:17px;gap:8px}.ring{width:34px;height:34px}.pill{font-size:11px;padding:7px 11px}.hide-sm{display:none}}
+@media(max-width:560px){nav{padding:16px 0 4px;gap:10px;flex-direction:column;align-items:center}.brand{font-size:19px;gap:9px}.ring{width:36px;height:36px}nav .pill{font-size:11.5px;padding:7px 13px}.hide-sm{display:none}}
 .card{background:linear-gradient(180deg,rgba(26,23,41,.92),rgba(18,16,27,.94));border:1px solid #2b2742;border-radius:24px;padding:18px;box-shadow:0 24px 60px rgba(0,0,0,.45);backdrop-filter:blur(12px);animation:rise .7s .08s cubic-bezier(.2,.8,.2,1) both}
 .card h3{margin:2px 0 6px;font-size:17px;display:flex;align-items:center;gap:8px}
 #chat{height:54vh;min-height:340px;overflow:auto;display:flex;flex-direction:column;gap:12px;padding-right:4px;scrollbar-width:thin;scrollbar-color:#3a3458 transparent}
@@ -93,7 +93,7 @@ footer{text-align:center;color:#5f6880;font-size:12px;padding:26px 0 4px}
     <svg class="ring" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9945FF"/><stop offset="1" stop-color="#14F195"/></linearGradient></defs><circle cx="50" cy="50" r="42" fill="none" stroke="url(#lg)" stroke-width="9" stroke-linecap="round" stroke-dasharray="256 8" transform="rotate(-38 50 50)"/><path d="M50 28l18 7v15c0 12-8 19-18 24-10-5-18-12-18-24V35z" fill="none" stroke="#EEF1F7" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
     <span>Longtail <span class="grad">Guard</span></span>
   </div>
-  <div class="pill"><span class="live-dot"></span>Live · <b>CoinGecko</b> onchain <span class="hide-sm"> · Solana mainnet</span></div>
+  <div class="pill"><span class="live-dot"></span><b>CoinGecko</b> Onchain · Solana</div>
 </nav>
 
 <section class="hero">
