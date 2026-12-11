@@ -3,7 +3,7 @@
 // Analyst key server-side, never in the frontend). DexScreener/Jupiter are
 // labelled fallbacks for price/liquidity only when CoinGecko is unreachable
 // from the visitor's browser (mobile IP rate limits / Cloudflare).
-import { scoreToken, breakdownToken, isSolanaAddress } from './verdict.mjs';
+import { scoreToken, breakdownToken, isSolanaAddress } from './verdict.mjs?v=20261211c';
 
 export const TICKERS = {
   SOL: 'So11111111111111111111111111111111111111112',
