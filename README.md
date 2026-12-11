@@ -6,7 +6,7 @@ Long Tail hackathon entry — **AI Agents track** (Superteam Earn × CoinGecko).
 
 **Live demo:** https://corruptors.github.io/longtail-guard/ · **Repo:** https://github.com/corruptors/longtail-guard
 
-Longtail Guard is a token due-diligence agent for Solana long-tail tokens. Ask `Check TRUMP` (any ticker or token name — resolved live through CoinGecko/GeckoTerminal pool search on Solana, deepest exact-match pool wins over copycats), `Watch SKR`, or paste any mint address: the agent fetches live CoinGecko onchain data, runs the transparent TailCheck scoring engine (reused from [tailcheck-seeker](https://github.com/corruptors/tailcheck-seeker), the Seeker app), and writes a short memo where every number is traceable to its source — no invented figures.
+Longtail Guard is a token due-diligence agent for Solana long-tail tokens. Ask `Check TRUMP` (any ticker or token name — resolved live through CoinGecko/GeckoTerminal pool search on Solana, deepest exact-match pool wins over copycats), `Compare BONK vs WIF` for a head-to-head (two cards: score, liquidity, holders, authorities + agent verdict), `Watch SKR`, or paste any mint address: the agent fetches live CoinGecko onchain data, runs the transparent TailCheck scoring engine (reused from [tailcheck-seeker](https://github.com/corruptors/tailcheck-seeker), the Seeker app), and writes a short memo where every number is traceable to its source — no invented figures.
 
 ## What it does
 - **Chat due diligence** — any ticker, token name or mint in, 0–100 safety score + plain-language red flags out
