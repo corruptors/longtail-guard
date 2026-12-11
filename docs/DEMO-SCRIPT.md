@@ -1,7 +1,11 @@
-# Demo script (<3 min)
-0:00 Problem: long-tail Solana tokens, 5-second safety answer, grounded not vibes.
-0:20 Ask "Check BONK" — memo appears: score, liquidity, holders, authorities, source line.
-0:50 Paste an unknown mint — red flags in plain language, verify link to GeckoTerminal.
-1:20 "Watch SKR" — watchlist saves; Re-check all — change alerts explained.
-1:50 Architecture: CoinGecko core + attribution, no key in frontend, server proxy option, scoring engine shared with TailCheck Seeker.
-2:20 Close: Longtail Guard — due diligence you can trace.
+# Demo video — docs/demo.mp4 (63s, portrait 540×960, arrow cursor)
+
+Recorded against the live UI with live CoinGecko data.
+
+- 0:00 Hero — Longtail Guard, Your AI Agent Track, CoinGecko Onchain · Solana
+- 0:05 `Check GTA6` — any ticker resolved live via CoinGecko pool search; memo with score gauge, KPI tiles, breakdown bars, red flags, verify links
+- 0:25 `Compare BONK vs WIF` — two synchronized cards (score, liquidity, top-10 holders, mint/freeze) plus grounded agent verdict
+- 0:42 `Watch SKR` — memo (mint authority ACTIVE flag) plus Watchlist Monitor saves SKR 55/100 for re-check alerts
+- 0:58 Close — Longtail Guard, due diligence you can trace
+
+Upload `docs/demo.mp4` to YouTube/Loom/X for the submission demo link (≤3 min requirement).
