@@ -53,14 +53,97 @@ export function normalizeCommand(text) {
   if (!m) return t;
   const verb = m[1].toLowerCase() === 'check' ? 'Check' : 'Watch';
   let rest = (m[2] || '').trim();
-  if (/^[a-z]{2,10}$/i.test(rest)) rest = rest.toUpperCase();
+  if (/^\$?[a-z0-9]{2,12}$/i.test(rest)) rest = rest.replace(/^\$/, '').toUpperCase();
   return rest ? `${verb} ${rest}` : verb;
+}
+// The free-text query after an optional Check/Watch verb: any ticker or
+// token name ("TRUMP", "$ai16z", "official trump"), not just the built-in
+// shortcut list. A mint address is handled separately and never searched.
+export function extractSearchQuery(text) {
+  let t = String(text ?? '').trim().replace(/\s+/g, ' ');
+  t = t.replace(/^(check|watch)\b[:\s]*/i, '').trim();
+  t = t.replace(/^\$/, '').replace(/[?.!,]+$/, '').replace(/\s+(token|coin)$/i, '').trim();
+  if (!t || t.length > 40 || isSolanaAddress(t)) return null;
+  if (!/^[a-z0-9][a-z0-9._-]*( [a-z0-9][a-z0-9._-]*){0,3}$/i.test(t)) return null;
+  return t;
 }
 export function resolveInput(text) {
   const mint = (text || '').match(/[1-9A-HJ-NP-Za-km-z]{32,44}/)?.[0];
   if (mint && isSolanaAddress(mint)) return mint;
-  const tick = (text || '').toUpperCase().match(/\b[A-Z]{2,10}\b/g)?.find(w => TICKERS[w]);
-  return tick ? TICKERS[tick] : null;
+  const q = extractSearchQuery(text)?.toUpperCase();
+  return q && TICKERS[q] ? TICKERS[q] : null;
+}
+const normSearch = s => String(s ?? '').toLowerCase().replace(/[^a-z0-9]/g, '');
+// Rank CoinGecko/GeckoTerminal pool-search results for a ticker/name query.
+// Exact symbol/name matches beat partial ones; within a match class the
+// deepest Solana pool wins, so copycat tickers with thin pools lose to the
+// liquid original. Both pool sides are considered (a token can be the
+// quote side), with a small bonus for the base side.
+export function pickSearchCandidate(searchJson, query) {
+  const q = normSearch(query);
+  if (!q) return null;
+  const included = new Map((searchJson?.included ?? []).map(x => [x.id, x.attributes ?? {}]));
+  const byAddress = new Map();
+  for (const pool of searchJson?.data ?? []) {
+    const reserve = num(pool?.attributes?.reserve_in_usd) ?? 0;
+    for (const side of ['base_token', 'quote_token']) {
+      const id = pool?.relationships?.[side]?.data?.id;
+      const tok = included.get(id);
+      const address = tok?.address ?? (id?.startsWith('solana_') ? id.slice(7) : null);
+      if (!address || !isSolanaAddress(address)) continue;
+      const symbol = normSearch(tok?.symbol), name = normSearch(tok?.name);
+      let match = 10;
+      if (symbol && symbol === q) match = 100;
+      else if (name && name === q) match = 95;
+      else if (symbol && q.length >= 3 && (symbol.startsWith(q) || q.startsWith(symbol))) match = 70;
+      else if (name && name.startsWith(q)) match = 65;
+      else if ((name && name.includes(q)) || (symbol && symbol.includes(q))) match = 50;
+      match += side === 'base_token' ? 5 : 0;
+      const prev = byAddress.get(address);
+      if (!prev) byAddress.set(address, {
+        address, name: tok?.name ?? null, symbol: tok?.symbol ?? null,
+        imageUrl: tok?.image_url ?? null, coingeckoId: tok?.coingecko_coin_id ?? null,
+        match, maxLiquidityUsd: reserve, totalLiquidityUsd: reserve, pools: 1,
+      });
+      else {
+        prev.match = Math.max(prev.match, match);
+        prev.maxLiquidityUsd = Math.max(prev.maxLiquidityUsd, reserve);
+        prev.totalLiquidityUsd += reserve;
+        prev.pools++;
+      }
+    }
+  }
+  const ranked = [...byAddress.values()].sort((a, b) =>
+    b.match - a.match ||
+    Number(Boolean(b.coingeckoId)) - Number(Boolean(a.coingeckoId)) ||
+    b.maxLiquidityUsd - a.maxLiquidityUsd ||
+    b.totalLiquidityUsd - a.totalLiquidityUsd);
+  if (!ranked.length) return null;
+  const best = ranked[0];
+  // How many other distinct mints share the exact symbol — surfaced in the
+  // UI so the user verifies the mint when a ticker is copycatted.
+  best.exactSymbolAlternatives = ranked.filter(c =>
+    c.address !== best.address && normSearch(c.symbol) === q).length;
+  return best;
+}
+// Resolve any input to a mint: paste-a-mint and built-in shortcuts first,
+// otherwise a live CoinGecko/GeckoTerminal pool search restricted to
+// Solana. Returns null only when the search ran and found nothing; throws
+// when the search itself was unreachable so the UI can say so honestly.
+export async function resolveInputLive(text) {
+  const known = resolveInput(text);
+  if (known) return { address: known, source: 'shortcut' };
+  const query = extractSearchQuery(text);
+  if (!query) return null;
+  const diag = [];
+  const url = `${BASE}/search/pools?query=${encodeURIComponent(query)}&network=solana&include=base_token,quote_token`;
+  const json = await getJson(url, 'GT search', diag);
+  if (!json) {
+    const why = [...new Set(diag)].join(' · ');
+    throw new Error(`CoinGecko search unavailable${why ? ` (${why})` : ''} — retry, or paste the Solana mint address.`);
+  }
+  const best = pickSearchCandidate(json, query);
+  return best ? { ...best, query, source: 'CoinGecko search' } : null;
 }
 const dexPairs = j => Array.isArray(j) ? j : (j?.pairs ?? []);
 export async function fetchReport(address) {
