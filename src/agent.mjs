@@ -16,8 +16,10 @@ export const TICKERS = {
   PYTH: 'HZ1JovNiVvGrGNiiYvEozEVgZ58xaU3RKwX8eACQBCt3',
   RAY: '4k3Dyjzvzp8eMZWUXbBCjEvwSkkk59S5iCNLY3QrkX6R',
   JTO: 'jtojtomepa8beP8AuQc6eXt5FriJwfFMwQx2v2f9mCL',
+  GTA6: '4kjruqGHDsSqkMdFfCjV7Vb62HPFhtXyWc2t6JpQzDnz',
+  MET: 'METvsvVRapdj9cFLzq4Tr43xK4tAjQfwX76z3n6mWQL',
 };
-export const NAMES = { SOL:'Solana', USDC:'USD Coin', BONK:'Bonk', WIF:'dogwifhat', POPCAT:'Popcat', SKR:'Seeker', JUP:'Jupiter', PYTH:'Pyth Network', RAY:'Raydium', JTO:'Jito' };
+export const NAMES = { SOL:'Solana', USDC:'USD Coin', BONK:'Bonk', WIF:'dogwifhat', POPCAT:'Popcat', SKR:'Seeker', JUP:'Jupiter', PYTH:'Pyth Network', RAY:'Raydium', JTO:'Jito', GTA6:'GTA VI', MET:'Meteora' };
 const BASE = (typeof process !== 'undefined' && process.env?.COINGECKO_PROXY_URL) || 'https://api.geckoterminal.com/api/v2';
 const num = v => (v == null || v === '' || Number.isNaN(Number(v)) ? null : Number(v));
 const yes = v => v === true || v === 'yes';
