@@ -105,7 +105,7 @@ footer{text-align:center;color:#5f6880;font-size:12px;padding:26px 0 4px}
   <p>Ask the agent about any Solana token. It reads live CoinGecko onchain data — mint and freeze authority, holder concentration, pool liquidity and age — and writes a grounded safety memo. Every number traceable, nothing invented.</p>
   <div class="stats">
     <div class="stat"><b class="grad">0–100</b><span>Safety score</span></div>
-    <div class="stat"><b class="grad">5 sec</b><span>To a verdict</span></div>
+    <div class="stat"><b class="grad">5 Sec</b><span>To a verdict</span></div>
     <div class="stat"><b class="grad">24/7</b><span>Watchlist Monitor</span></div>
     <div class="stat"><b class="grad">0</b><span>Keys in frontend</span></div>
   </div>
@@ -115,7 +115,7 @@ footer{text-align:center;color:#5f6880;font-size:12px;padding:26px 0 4px}
 <section class="card">
   <div id="chat" aria-live="polite"></div>
   <div class="chips" id="chips"></div>
-  <form id="f"><input id="q" placeholder="Any ticker, name or Solana mint — Check TRUMP" autocomplete="off"><button class="cta" id="ask">Ask Agent</button></form>
+  <form id="f"><input id="q" placeholder="Any ticker, name or Solana mint — Check GTA6" autocomplete="off"><button class="cta" id="ask">Ask Agent</button></form>
   <p class="fine">Every number is fetched live at ask time and traceable to its source. If CoinGecko is unreachable from your browser, price/liquidity fall back to DexScreener / Jupiter and the memo says so — never mock data labelled live. Not financial advice.</p>
 </section>
 
@@ -140,15 +140,15 @@ const LOGOS={
  WIF:'https://coin-images.coingecko.com/coins/images/33566/large/dogwifhat.jpg?1702499428',
  USDC:'https://coin-images.coingecko.com/coins/images/6319/large/USDC.png?1769615602',
  JUP:'https://coin-images.coingecko.com/coins/images/34188/large/jup.png?1704266489',
- TRUMP:'https://coin-images.coingecko.com/coins/images/53746/large/trump.png?1737171561',
- PENGU:'https://coin-images.coingecko.com/coins/images/52622/large/PUDGY_PENGUINS_PENGU_PFP.png?1733809110'};
+ GTA6:'https://assets.geckoterminal.com/mz4ps4bzg8efu1797lo5690awsb9',
+ MET:'https://coin-images.coingecko.com/coins/images/69110/large/meteora.png?1757517561'};
 let watch=[]; try{watch=JSON.parse(localStorage.getItem('longtail-guard-watch')||'[]')}catch{}
 let logoSeq=0;
 const logoIcon=()=>{const id='lgic'+(++logoSeq);return `<svg class="logo-ic" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9945FF"/><stop offset="1" stop-color="#14F195"/></linearGradient></defs><circle cx="50" cy="50" r="42" fill="none" stroke="url(#${id})" stroke-width="9" stroke-linecap="round" stroke-dasharray="256 8" transform="rotate(-38 50 50)"/><path d="M50 28l18 7v15c0 12-8 19-18 24-10-5-18-12-18-24V35z" fill="none" stroke="#EEF1F7" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const add=(html,cls='agent plain')=>{const d=document.createElement('div');d.className='msg '+cls;d.innerHTML=html;chat.append(d);chat.scrollTop=chat.scrollHeight;return d};
-add(`I'm <b>Longtail Guard</b> ${logoIcon()} Give me any ticker, token name or Solana mint and I'll write a grounded due-diligence memo from CoinGecko onchain data — score, red flags, liquidity, holders, authorities. Try <b>“Check TRUMP”</b> or <b>“Watch SKR”</b>.`);
-document.querySelector('#chips').innerHTML=['SOL','BONK','SKR','WIF','USDC','JUP','TRUMP','PENGU'].map(s=>
+add(`I'm <b>Longtail Guard</b> ${logoIcon()} Give me any ticker, token name or Solana mint and I'll write a grounded due-diligence memo from CoinGecko onchain data — score, red flags, liquidity, holders, authorities. Try <b>“Check GTA6”</b> or <b>“Watch SKR”</b>.`);
+document.querySelector('#chips').innerHTML=['SOL','BONK','SKR','WIF','USDC','JUP','GTA6','MET'].map(s=>
  `<button class="chip" data-q="Check ${s}"><img src="${LOGOS[s]}" alt="" loading="lazy" onerror="this.remove()">${s}</button>`).join('');
 function renderWatch(){
  watchEl.innerHTML=watch.length?watch.map(w=>`<div class="watch">${w.imageUrl?`<img src="${esc(w.imageUrl)}" alt="" onerror="this.remove()">`:''}<div><b>${esc(w.symbol)}</b><br><small>${fmtUsd(w.liquidityUsd)} liquidity · ${new Date(w.checkedAt).toLocaleTimeString()}</small></div><div class="sc">${w.score}<small>/100</small></div></div>`).join('')
