@@ -51,6 +51,8 @@ async function getJson(url, label, diag) {
 // exact base58 case (case-sensitive), so it is never touched.
 export function normalizeCommand(text) {
   const t = String(text ?? '').trim().replace(/\s+/g, ' ');
+  const cmp = parseCompare(t);
+  if (cmp) return `Compare ${cmp.map(x => /^\$?[a-z0-9]{2,12}$/i.test(x) ? x.replace(/^\$/, '').toUpperCase() : x).join(' vs ')}`;
   const m = t.match(/^(check|watch)\b[:\s]*(.*)$/i);
   if (!m) return t;
   const verb = m[1].toLowerCase() === 'check' ? 'Check' : 'Watch';
@@ -223,4 +225,40 @@ export function diffWatch(prev, next) {
   if (!prev.freezeAuthority && next.freezeAuthority) alerts.push('Freeze authority became active');
   if (Math.abs(next.score - prev.score) >= 10) alerts.push(`Score moved ${prev.score} → ${next.score}`);
   return alerts;
+}
+
+// "Compare BONK vs WIF" (also "BONK vs WIF", "compare BONK and WIF"):
+// two tickers/names/mints split by vs/versus/and. Returns [a, b] raw
+// queries or null. Mint addresses keep exact case.
+export function parseCompare(text) {
+  const t = String(text ?? '').trim().replace(/\s+/g, ' ').replace(/[?.!]+$/, '');
+  const m = t.match(/^(?:compare\s+)?(.+?)\s+(?:vs\.?|versus|and)\s+(.+)$/i);
+  if (!m) return null;
+  const a = m[1].trim(), b = m[2].trim();
+  if (!a || !b || a.length > 50 || b.length > 50) return null;
+  if (/^(check|watch)$/i.test(a)) return null;
+  return [a, b];
+}
+// Grounded head-to-head verdict from two live reports. Every claim maps to
+// a number shown on the cards; ties are said out loud, never invented.
+export function compareVerdict(a, b) {
+  const parts = [];
+  const auth = r => (r.mintAuthority === false && r.freezeAuthority === false) ? 'revoked'
+    : (r.mintAuthority || r.freezeAuthority) ? 'active' : 'unknown';
+  if (a.score === b.score) parts.push(`Dead heat on score, ${a.score}/100 each`);
+  else { const w = a.score > b.score ? a : b, l = w === a ? b : a;
+    parts.push(`${w.symbol} scores higher, ${w.score} vs ${l.score}`); }
+  if (a.liquidityUsd != null && b.liquidityUsd != null && a.liquidityUsd !== b.liquidityUsd) {
+    const w = a.liquidityUsd > b.liquidityUsd ? a : b, l = w === a ? b : a;
+    parts.push(`${w.symbol} has deeper liquidity (${fmtUsd(w.liquidityUsd)} vs ${fmtUsd(l.liquidityUsd)})`);
+  }
+  if (a.top10HolderPct != null && b.top10HolderPct != null && Math.abs(a.top10HolderPct - b.top10HolderPct) >= 1) {
+    const w = a.top10HolderPct < b.top10HolderPct ? a : b, l = w === a ? b : a;
+    parts.push(`${w.symbol} holders are more spread out (top-10 ${w.top10HolderPct.toFixed(1)}% vs ${l.top10HolderPct.toFixed(1)}%)`);
+  }
+  const aa = auth(a), ba = auth(b);
+  if (aa === 'revoked' && ba === 'revoked') parts.push('both mint and freeze authorities revoked');
+  else if (aa !== ba) parts.push(`${aa === 'revoked' ? a.symbol : b.symbol} has authorities revoked, the other does not`);
+  else if (aa === 'active') parts.push('both still have an active authority — caution');
+  return parts.join('; ') + '.';
 }
