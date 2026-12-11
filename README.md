@@ -6,12 +6,12 @@ Long Tail hackathon entry — **AI Agents track** (Superteam Earn × CoinGecko).
 
 **Live demo:** https://corruptors.github.io/longtail-guard/ · **Repo:** https://github.com/corruptors/longtail-guard
 
-Longtail Guard is a token due-diligence agent for Solana long-tail tokens. Ask `check BONK`, `watch SKR`, or paste any mint address: the agent fetches live CoinGecko onchain data, runs the transparent TailCheck scoring engine (reused from [tailcheck-seeker](https://github.com/corruptors/tailcheck-seeker), the Seeker app), and writes a short memo where every number is traceable to its source — no invented figures.
+Longtail Guard is a token due-diligence agent for Solana long-tail tokens. Ask `Check BONK`, `Watch SKR`, or paste any mint address: the agent fetches live CoinGecko onchain data, runs the transparent TailCheck scoring engine (reused from [tailcheck-seeker](https://github.com/corruptors/tailcheck-seeker), the Seeker app), and writes a short memo where every number is traceable to its source — no invented figures.
 
 ## What it does
 - **Chat due diligence** — ticker or mint in, 0–100 safety score + plain-language red flags out
 - **CoinGecko at the core** — token info (mint/freeze authority, holder distribution, logo), deepest-pool liquidity, 24h volume, price, pool age; attributed in every memo ("Data by CoinGecko")
-- **Watchlist monitoring** — `watch SKR` saves a token; re-check flags liquidity drops >30%, authority changes, and score moves ≥10
+- **Watchlist monitoring** — `Watch SKR` saves a token; re-check flags liquidity drops >30%, authority changes, and score moves ≥10
 - **Verify links** — every memo links to GeckoTerminal (CoinGecko) and Solscan
 - **Labelled fallbacks** — if CoinGecko is unreachable from the client, DexScreener/Jupiter refresh price/liquidity and the memo says so; never mock data labelled live
 
