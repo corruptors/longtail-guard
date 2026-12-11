@@ -2,18 +2,23 @@
 <title>Longtail Guard — Solana token due diligence agent</title>
 <meta name="description" content="Longtail Guard: paste any Solana long-tail token, get a grounded CoinGecko due-diligence memo in seconds.">
 <style>
+@font-face{font-family:'Bricolage Grotesque';src:url('assets/fonts/BricolageGrotesque-Regular.ttf') format('truetype');font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:'Bricolage Grotesque';src:url('assets/fonts/BricolageGrotesque-Medium.ttf') format('truetype');font-weight:500;font-style:normal;font-display:swap}
+@font-face{font-family:'Bricolage Grotesque';src:url('assets/fonts/BricolageGrotesque-SemiBold.ttf') format('truetype');font-weight:600;font-style:normal;font-display:swap}
+@font-face{font-family:'Bricolage Grotesque';src:url('assets/fonts/BricolageGrotesque-Bold.ttf') format('truetype');font-weight:700;font-style:normal;font-display:swap}
+@font-face{font-family:'Bricolage Grotesque';src:url('assets/fonts/BricolageGrotesque-ExtraBold.ttf') format('truetype');font-weight:800;font-style:normal;font-display:swap}
 *{box-sizing:border-box}html{scroll-behavior:smooth}
-body{margin:0;font-family:Inter,system-ui,-apple-system,sans-serif;background:#08070D;color:#EEF1F7;overflow-x:hidden}
+body{margin:0;font-family:'Bricolage Grotesque',Inter,system-ui,-apple-system,sans-serif;background:#08070D;color:#EEF1F7;overflow-x:hidden}
 body::before,body::after{content:"";position:fixed;border-radius:50%;filter:blur(110px);opacity:.5;pointer-events:none;z-index:0}
 body::before{width:560px;height:560px;background:#9945FF;top:-240px;left:-160px}
 body::after{width:520px;height:520px;background:#14F195;bottom:-280px;right:-180px;opacity:.28}
 .wrap{position:relative;z-index:1;max-width:1080px;margin:auto;padding:0 18px 40px}
 .grad{background:linear-gradient(92deg,#9945FF,#14F195);-webkit-background-clip:text;background-clip:text;color:transparent}
-nav{display:flex;justify-content:space-between;align-items:center;padding:20px 0}
-.brand{display:flex;gap:12px;align-items:center;font-weight:900;font-size:21px;letter-spacing:-.02em}
+nav{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:20px 0}
+.brand{display:flex;gap:12px;align-items:center;white-space:nowrap;font-weight:900;font-size:21px;letter-spacing:-.02em}
 .ring{width:42px;height:42px;flex:none;filter:drop-shadow(0 0 14px rgba(153,69,255,.55))}
 .logo-ic{width:1.14em;height:1.14em;display:inline-block;vertical-align:-.26em;flex:none}
-.pill{border:1px solid #262237;background:rgba(18,16,27,.72);backdrop-filter:blur(10px);border-radius:99px;padding:8px 14px;font-size:12px;color:#c9cede}
+.pill{white-space:nowrap;border:1px solid #262237;background:rgba(18,16,27,.72);backdrop-filter:blur(10px);border-radius:99px;padding:8px 14px;font-size:12px;color:#c9cede}
 .pill b{color:#14F195}
 .hero{text-align:center;padding:34px 0 8px;animation:rise .7s cubic-bezier(.2,.8,.2,1) both}
 .hero h1{font-size:clamp(38px,7vw,68px);line-height:1.02;letter-spacing:-.035em;margin:14px 0 12px;font-weight:900}
@@ -24,6 +29,7 @@ nav{display:flex;justify-content:space-between;align-items:center;padding:20px 0
 .stat b{font-size:20px;display:block}.stat span{font-size:11px;color:#8791A6;text-transform:uppercase;letter-spacing:.08em}
 main{display:grid;grid-template-columns:1fr 300px;gap:16px;align-items:start}
 @media(max-width:820px){main{grid-template-columns:1fr}}
+@media(max-width:560px){nav{padding:16px 0;gap:10px}.brand{font-size:17px;gap:8px}.ring{width:34px;height:34px}.pill{font-size:11px;padding:7px 11px}.hide-sm{display:none}}
 .card{background:linear-gradient(180deg,rgba(26,23,41,.92),rgba(18,16,27,.94));border:1px solid #2b2742;border-radius:24px;padding:18px;box-shadow:0 24px 60px rgba(0,0,0,.45);backdrop-filter:blur(12px);animation:rise .7s .08s cubic-bezier(.2,.8,.2,1) both}
 .card h3{margin:2px 0 6px;font-size:17px;display:flex;align-items:center;gap:8px}
 #chat{height:54vh;min-height:340px;overflow:auto;display:flex;flex-direction:column;gap:12px;padding-right:4px;scrollbar-width:thin;scrollbar-color:#3a3458 transparent}
@@ -62,9 +68,9 @@ main{display:grid;grid-template-columns:1fr 300px;gap:16px;align-items:start}
 .chip img{width:24px;height:24px;border-radius:50%;object-fit:cover}
 .chip:hover{border-color:#9945FF;transform:translateY(-2px);box-shadow:0 8px 22px rgba(153,69,255,.35)}
 form{display:flex;gap:10px;margin-top:14px}
-input{flex:1;min-width:0;background:rgba(8,7,13,.75);color:#EEF1F7;border:1px solid #2b2742;border-radius:16px;padding:15px 16px;font-size:15px;outline:none;transition:.22s}
+input{font:inherit;flex:1;min-width:0;background:rgba(8,7,13,.75);color:#EEF1F7;border:1px solid #2b2742;border-radius:16px;padding:15px 16px;font-size:15px;outline:none;transition:.22s}
 input:focus{border-color:#9945FF;box-shadow:0 0 0 3px rgba(153,69,255,.25)}
-button.cta{background:linear-gradient(92deg,#9945FF,#14F195);color:#08070D;border:0;border-radius:16px;padding:14px 20px;font-weight:850;font-size:15px;cursor:pointer;transition:.22s;white-space:nowrap}
+button{font:inherit}button.cta{background:linear-gradient(92deg,#9945FF,#14F195);color:#08070D;border:0;border-radius:16px;padding:14px 20px;font-weight:850;font-size:15px;cursor:pointer;transition:.22s;white-space:nowrap}
 button.cta:hover{transform:translateY(-2px);box-shadow:0 12px 28px rgba(20,241,149,.3)}
 button.cta:disabled{opacity:.55;transform:none;cursor:wait}
 small{color:#8791A6}.fine{margin-top:12px;font-size:12px;line-height:1.55;color:#8791A6}
@@ -84,10 +90,10 @@ footer{text-align:center;color:#5f6880;font-size:12px;padding:26px 0 4px}
 <div class="wrap">
 <nav>
   <div class="brand">
-    <svg class="ring" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9945FF"/><stop offset="1" stop-color="#14F195"/></linearGradient></defs><circle cx="50" cy="50" r="42" fill="none" stroke="url(#lg)" stroke-width="9" stroke-linecap="round" stroke-dasharray="256 8" transform="rotate(-38 50 50)"/><path d="M32 51l12 12 24-27" fill="none" stroke="#EEF1F7" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <svg class="ring" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9945FF"/><stop offset="1" stop-color="#14F195"/></linearGradient></defs><circle cx="50" cy="50" r="42" fill="none" stroke="url(#lg)" stroke-width="9" stroke-linecap="round" stroke-dasharray="256 8" transform="rotate(-38 50 50)"/><path d="M50 28l18 7v15c0 12-8 19-18 24-10-5-18-12-18-24V35z" fill="none" stroke="#EEF1F7" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
     <span>Longtail <span class="grad">Guard</span></span>
   </div>
-  <div class="pill"><span class="live-dot"></span>Live · <b>CoinGecko</b> onchain · Solana mainnet</div>
+  <div class="pill"><span class="live-dot"></span>Live · <b>CoinGecko</b> onchain <span class="hide-sm"> · Solana mainnet</span></div>
 </nav>
 
 <section class="hero">
@@ -111,7 +117,7 @@ footer{text-align:center;color:#5f6880;font-size:12px;padding:26px 0 4px}
 </section>
 
 <aside class="card">
-  <h3><svg class="logo-ic" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="lg-watch" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9945FF"/><stop offset="1" stop-color="#14F195"/></linearGradient></defs><circle cx="50" cy="50" r="42" fill="none" stroke="url(#lg-watch)" stroke-width="9" stroke-linecap="round" stroke-dasharray="256 8" transform="rotate(-38 50 50)"/><path d="M32 51l12 12 24-27" fill="none" stroke="#EEF1F7" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></svg>Watchlist Monitor</h3>
+  <h3><svg class="logo-ic" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="lg-watch" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9945FF"/><stop offset="1" stop-color="#14F195"/></linearGradient></defs><circle cx="50" cy="50" r="42" fill="none" stroke="url(#lg-watch)" stroke-width="9" stroke-linecap="round" stroke-dasharray="256 8" transform="rotate(-38 50 50)"/><path d="M50 28l18 7v15c0 12-8 19-18 24-10-5-18-12-18-24V35z" fill="none" stroke="#EEF1F7" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Watchlist Monitor</h3>
   <small>Ask “Watch SKR” to save a token here (stored in this browser). Re-checks flag liquidity drops &gt;30%, authority changes and score moves ≥10.</small>
   <div id="watch"></div>
   <button class="cta" id="recheck" style="margin-top:14px;width:100%">Re-check all</button>
@@ -133,7 +139,7 @@ const LOGOS={
  JUP:'https://coin-images.coingecko.com/coins/images/34188/large/jup.png?1704266489'};
 let watch=[]; try{watch=JSON.parse(localStorage.getItem('longtail-guard-watch')||'[]')}catch{}
 let logoSeq=0;
-const logoIcon=()=>{const id='lgic'+(++logoSeq);return `<svg class="logo-ic" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9945FF"/><stop offset="1" stop-color="#14F195"/></linearGradient></defs><circle cx="50" cy="50" r="42" fill="none" stroke="url(#${id})" stroke-width="9" stroke-linecap="round" stroke-dasharray="256 8" transform="rotate(-38 50 50)"/><path d="M32 51l12 12 24-27" fill="none" stroke="#EEF1F7" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></svg>`};
+const logoIcon=()=>{const id='lgic'+(++logoSeq);return `<svg class="logo-ic" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9945FF"/><stop offset="1" stop-color="#14F195"/></linearGradient></defs><circle cx="50" cy="50" r="42" fill="none" stroke="url(#${id})" stroke-width="9" stroke-linecap="round" stroke-dasharray="256 8" transform="rotate(-38 50 50)"/><path d="M50 28l18 7v15c0 12-8 19-18 24-10-5-18-12-18-24V35z" fill="none" stroke="#EEF1F7" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const add=(html,cls='agent plain')=>{const d=document.createElement('div');d.className='msg '+cls;d.innerHTML=html;chat.append(d);chat.scrollTop=chat.scrollHeight;return d};
 add(`I'm <b>Longtail Guard</b> ${logoIcon()} Give me a ticker or Solana mint and I'll write a grounded due-diligence memo from CoinGecko onchain data — score, red flags, liquidity, holders, authorities. Try <b>“Check BONK”</b> or <b>“Watch SKR”</b>.`);
@@ -166,7 +172,7 @@ function memoCard(r){
  return `<div class="memo-head">
    ${r.imageUrl?`<img class="token-logo" src="${esc(r.imageUrl)}" alt="" onerror="this.remove()">`:''}
    <div><div class="token-name">${esc(r.name)} <span class="grad">${esc(r.symbol)}</span></div>
-   <div class="token-sub">${esc(r.address.slice(0,6))}…${esc(r.address.slice(-6))} · Solana mainnet</div>
+   <div class="token-sub">${esc(r.address.slice(0,6))}…${esc(r.address.slice(-6))} <span class="hide-sm"> · Solana mainnet</span></div>
    <span class="verdict ${vcls}">${esc(r.verdict)}</span></div>
    <div class="gauge"><svg width="84" height="84" viewBox="0 0 84 84"><defs><linearGradient id="${gid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9945FF"/><stop offset="1" stop-color="#14F195"/></linearGradient></defs>
    <circle class="track" cx="42" cy="42" r="34" fill="none" stroke-width="8"/>
