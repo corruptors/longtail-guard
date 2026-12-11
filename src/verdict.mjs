@@ -12,7 +12,7 @@ export function scoreToken(t) {
   else if ((t.poolAgeHours ?? 999) < 24) { score -= 5; flags.push('Pool is under 24 hours old'); }
   if (t.honeypot) { score = 0; flags.push('Honeypot signals detected — do not buy'); }
   score = Math.max(0, Math.min(100, score));
-  const verdict = score >= 75 ? 'Looks OK' : score >= 45 ? 'Caution' : 'High risk';
+  const verdict = score >= 75 ? 'Looks Good' : score >= 45 ? 'Caution' : 'High risk';
   return { score, verdict, flags };
 }
 
