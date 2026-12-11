@@ -29,6 +29,16 @@ nav{display:flex;justify-content:space-between;align-items:center;gap:12px;paddi
 .stat b{font-size:20px;display:block;line-height:1.1;white-space:nowrap;text-align:center}
 .stat span{display:block;margin-top:5px;font-size:10.5px;line-height:1.3;color:#8791A6;text-transform:uppercase;letter-spacing:.06em;text-align:center;overflow:visible;word-break:normal}
 @media(max-width:560px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.stat{min-height:74px;padding:12px 8px}.stat span{font-size:10px;letter-spacing:.05em}}
+.guide{margin:0 auto 16px;animation:rise .7s .04s cubic-bezier(.2,.8,.2,1) both}
+.guide-head{display:flex;align-items:center;justify-content:center;gap:8px;text-align:center;margin-bottom:10px}
+.guide-head b{font-size:15px;letter-spacing:-.01em}
+.guide-head span{color:#8791A6;font-size:12.5px}
+.guide-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.guide-item{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:4px;text-align:left;background:rgba(18,16,27,.78);border:1px solid #262237;border-radius:16px;padding:12px 13px;min-height:78px;cursor:pointer;transition:.22s;backdrop-filter:blur(10px);color:#EEF1F7}
+.guide-item:hover{border-color:#9945FF;transform:translateY(-2px);box-shadow:0 10px 24px rgba(153,69,255,.28)}
+.guide-item code{font:inherit;font-weight:800;font-size:13.5px;line-height:1.25;white-space:nowrap}
+.guide-item small{font-size:11.5px;line-height:1.35;color:#8791A6}
+@media(max-width:820px){.guide-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.guide-item:last-child{grid-column:1/-1;align-items:center;text-align:center}}
 main{display:grid;grid-template-columns:1fr 300px;gap:16px;align-items:start}
 @media(max-width:820px){main{grid-template-columns:1fr}}
 @media(max-width:560px){nav{padding:16px 0 4px;gap:10px;flex-direction:column;align-items:center}.brand{font-size:19px;gap:9px}.ring{width:36px;height:36px}nav .pill{font-size:11.5px;padding:7px 13px}.hide-sm{display:none}}
@@ -123,6 +133,17 @@ footer{text-align:center;color:#5f6880;font-size:12px;padding:26px 0 4px}
     <div class="stat"><b class="grad">5 Sec</b><span>To a verdict</span></div>
     <div class="stat"><b class="grad">24/7</b><span>Watchlist Monitor</span></div>
     <div class="stat"><b class="grad">0</b><span>Keys in frontend</span></div>
+  </div>
+</section>
+
+<section class="guide" aria-label="Prompt guide">
+  <div class="guide-head"><b>Try asking</b><span>Tap an example, or type your own</span></div>
+  <div class="guide-grid">
+    <button class="guide-item" data-guide="Check GTA6"><code class="grad">Check GTA6</code><small>One token, full safety memo</small></button>
+    <button class="guide-item" data-guide="Compare BONK vs WIF"><code class="grad">Compare BONK vs WIF</code><small>Any two coins, side by side</small></button>
+    <button class="guide-item" data-guide="Watch SKR"><code class="grad">Watch SKR</code><small>Save it to Watchlist Monitor</small></button>
+    <button class="guide-item" data-guide="paste"><code class="grad">Paste a mint</code><small>Any Solana address works</small></button>
+    <button class="guide-item" data-guide="chip"><code class="grad">Tap a chip</code><small>SOL, BONK, GTA6 and more below</small></button>
   </div>
 </section>
 
@@ -285,6 +306,12 @@ async function run(text){
 }
 document.querySelector('#f').onsubmit=e=>{e.preventDefault();const v=document.querySelector('#q').value.trim();if(v)run(v);e.target.reset()};
 document.querySelectorAll('.chip').forEach(b=>b.onclick=()=>run(b.dataset.q));
+document.querySelectorAll('[data-guide]').forEach(b=>b.onclick=()=>{
+ const q=document.querySelector('#q');
+ if(b.dataset.guide==='paste'){q.value='';q.placeholder='Paste a Solana mint address here';q.focus();q.scrollIntoView({behavior:'smooth',block:'center'});return}
+ if(b.dataset.guide==='chip'){document.querySelector('#chips').scrollIntoView({behavior:'smooth',block:'center'});return}
+ run(b.dataset.guide);
+});
 document.querySelector('#recheck').onclick=async()=>{
  if(!watch.length)return add('Watchlist is empty. Ask “Watch SKR” first.');
  for(const w of [...watch]){
