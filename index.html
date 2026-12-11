@@ -61,6 +61,19 @@ main{display:grid;grid-template-columns:1fr 300px;gap:16px;align-items:start}
 .bar{height:8px;background:#262237;border-radius:99px;overflow:hidden}
 .bar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#9945FF,#14F195);transition:width 1s cubic-bezier(.2,.8,.2,1)}
 .bar i.warn{background:linear-gradient(90deg,#FFC24B,#ff9d5c)}.bar i.risk{background:linear-gradient(90deg,#FF5C7A,#ff8a5c)}
+.agent.cmp-msg{width:100%;max-width:100%}
+.cmp-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:4px}
+@media(max-width:560px){.cmp-grid{grid-template-columns:1fr 1fr;gap:8px}}
+.cmp-card{background:rgba(8,7,13,.55);border:1px solid #262237;border-radius:18px;padding:14px 12px;text-align:center;min-width:0}
+.cmp-card.win{border-color:rgba(20,241,149,.55);box-shadow:0 0 0 1px rgba(20,241,149,.25),0 10px 26px rgba(20,241,149,.12)}
+.cmp-card .token-logo{width:44px;height:44px;margin:0 auto}
+.cmp-card .token-name{font-size:16px;margin-top:8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cmp-card .gauge{margin:10px auto 0}
+.cmp-rows{margin-top:12px;text-align:left}
+.cmp-row{display:flex;justify-content:space-between;gap:8px;padding:7px 2px;border-top:1px solid #262237;font-size:12.5px}
+.cmp-row span{color:#8791A6}.cmp-row b{text-align:right;white-space:nowrap}
+.cmp-row b.better{color:#14F195}
+.cmp-verdict{margin-top:12px;padding:12px 14px;border-radius:14px;background:rgba(153,69,255,.10);border:1px solid rgba(153,69,255,.35);font-size:14px;line-height:1.55}
 .flags{margin:12px 0 0;padding:0;list-style:none}
 .flags li{padding:9px 12px;border-radius:12px;margin-top:7px;font-size:13.5px;background:rgba(255,92,122,.08);border:1px solid rgba(255,92,122,.25)}
 .flags li.ok{background:rgba(20,241,149,.08);border-color:rgba(20,241,149,.3)}
@@ -131,7 +144,7 @@ footer{text-align:center;color:#5f6880;font-size:12px;padding:26px 0 4px}
 </div>
 
 <script type="module">
-import { resolveInputLive, normalizeCommand, fetchReport, diffWatch, fmtUsd } from './src/agent.mjs';
+import { resolveInputLive, normalizeCommand, fetchReport, diffWatch, fmtUsd, parseCompare, compareVerdict } from './src/agent.mjs';
 const chat=document.querySelector('#chat'), watchEl=document.querySelector('#watch'), askBtn=document.querySelector('#ask');
 const LOGOS={
  SOL:'https://coin-images.coingecko.com/coins/images/21629/large/solana.jpg?1696520989',
@@ -147,7 +160,7 @@ let logoSeq=0;
 const logoIcon=()=>{const id='lgic'+(++logoSeq);return `<svg class="logo-ic" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9945FF"/><stop offset="1" stop-color="#14F195"/></linearGradient></defs><circle cx="50" cy="50" r="42" fill="none" stroke="url(#${id})" stroke-width="9" stroke-linecap="round" stroke-dasharray="256 8" transform="rotate(-38 50 50)"/><path d="M50 28l18 7v15c0 12-8 19-18 24-10-5-18-12-18-24V35z" fill="none" stroke="#EEF1F7" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const add=(html,cls='agent plain')=>{const d=document.createElement('div');d.className='msg '+cls;d.innerHTML=html;chat.append(d);chat.scrollTop=chat.scrollHeight;return d};
-add(`I'm <b>Longtail Guard</b> ${logoIcon()} Give me any ticker, token name or Solana mint and I'll write a grounded due-diligence memo from CoinGecko onchain data — score, red flags, liquidity, holders, authorities. Try <b>“Check GTA6”</b> or <b>“Watch SKR”</b>.`);
+add(`I'm <b>Longtail Guard</b> ${logoIcon()} Give me any ticker, token name or Solana mint and I'll write a grounded due-diligence memo from CoinGecko onchain data — score, red flags, liquidity, holders, authorities. Try <b>“Check GTA6”</b>, <b>“Compare BONK vs WIF”</b> or <b>“Watch SKR”</b>.`);
 document.querySelector('#chips').innerHTML=['SOL','BONK','SKR','WIF','USDC','JUP','GTA6','MET'].map(s=>
  `<button class="chip" data-q="Check ${s}"><img src="${LOGOS[s]}" alt="" loading="lazy" onerror="this.remove()">${s}</button>`).join('');
 function renderWatch(){
@@ -197,10 +210,31 @@ function memoCard(r){
   <a target="_blank" rel="noopener" href="https://www.geckoterminal.com/solana/tokens/${esc(r.address)}">Verify on GeckoTerminal (CoinGecko)</a> ·
   <a target="_blank" rel="noopener" href="https://solscan.io/token/${esc(r.address)}">Solscan</a></div>`;
 }
+function compareCard(r,other){
+ const vcls=r.score>=75?'v-ok':r.score>=45?'v-warn':'v-risk';
+ const g=gaugeArc(r.score), gid='gg'+(++gaugeSeq);
+ const auth=v=>v==null?'n/a':v?'⚠ ACTIVE':'Revoked';
+ const row=(label,val,better)=>`<div class="cmp-row"><span>${label}</span><b class="${better?'better':''}">${val}</b></div>`;
+ return `<div class="cmp-card${r.score>other.score?' win':''}">
+  ${r.imageUrl?`<img class="token-logo" src="${esc(r.imageUrl)}" alt="" onerror="this.remove()">`:''}
+  <div class="token-name">${esc(r.name)}</div>
+  <div class="token-sub"><span class="grad" style="font-weight:800">${esc(r.symbol)}</span> · ${esc(r.address.slice(0,4))}…${esc(r.address.slice(-4))}</div>
+  <div class="gauge"><svg width="84" height="84" viewBox="0 0 84 84"><defs><linearGradient id="${gid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9945FF"/><stop offset="1" stop-color="#14F195"/></linearGradient></defs>
+  <circle class="track" cx="42" cy="42" r="34" fill="none" stroke-width="8"/>
+  <circle class="arc" cx="42" cy="42" r="34" fill="none" stroke="url(#${gid})" stroke-width="8" stroke-linecap="${g.cap}" pathLength="100" stroke-dasharray="0 100" transform="rotate(${g.rot} 42 42)" data-dash="${g.dash}"/></svg>
+  <div class="gauge-num">${r.score}</div><div class="gauge-lab">/ 100 score</div></div>
+  <span class="verdict ${vcls}">${esc(r.verdict)}</span>
+  <div class="cmp-rows">
+  ${row('Liquidity',fmtUsd(r.liquidityUsd),r.liquidityUsd!=null&&other.liquidityUsd!=null&&r.liquidityUsd>other.liquidityUsd)}
+  ${row('Top-10 holders',r.top10HolderPct==null?'n/a':r.top10HolderPct.toFixed(1)+'%',r.top10HolderPct!=null&&other.top10HolderPct!=null&&r.top10HolderPct<other.top10HolderPct)}
+  ${row('Mint authority',auth(r.mintAuthority),r.mintAuthority===false&&other.mintAuthority!==false)}
+  ${row('Freeze',auth(r.freezeAuthority),r.freezeAuthority===false&&other.freezeAuthority!==false)}
+  </div></div>`;
+}
 function animateCard(el){
  requestAnimationFrame(()=>requestAnimationFrame(()=>{
   el.querySelectorAll('.bar i').forEach(i=>i.style.width=i.dataset.w+'%');
-  const arc=el.querySelector('.arc'); if(arc){const d=Number(arc.dataset.dash);arc.style.strokeDasharray=d+' '+(100-d);}
+  el.querySelectorAll('.arc').forEach(arc=>{const d=Number(arc.dataset.dash);arc.style.strokeDasharray=d+' '+(100-d);});
  }));
 }
 async function run(text){
@@ -208,6 +242,24 @@ async function run(text){
  const wait=add('<span class="typing"><i></i><i></i><i></i></span> Searching CoinGecko Solana pools…');
  askBtn.disabled=true;
  try{
+  const cmp=parseCompare(text);
+  if(cmp){
+   const reports=[];
+   for(const q of cmp){
+    wait.innerHTML='<span class="typing"><i></i><i></i><i></i></span> Fetching live CoinGecko data for '+esc(q.toUpperCase())+'…';
+    const res=await resolveInputLive(q);
+    if(!res)throw new Error('No Solana token found for “'+q+'” on CoinGecko.');
+    reports.push(await fetchReport(res.address));
+   }
+   const [a,b]=reports;
+   wait.className='msg agent cmp-msg';
+   wait.innerHTML=`<div class="cmp-grid">${compareCard(a,b)}${compareCard(b,a)}</div>
+    <div class="cmp-verdict">${logoIcon()} <b>Agent verdict:</b> ${esc(compareVerdict(a,b))}</div>
+    <div class="src">Source: ${esc(a.liveSource)} + ${esc(b.liveSource)} onchain data · Data by CoinGecko · Not financial advice<br>
+    <a target="_blank" rel="noopener" href="https://www.geckoterminal.com/solana/tokens/${esc(a.address)}">Verify ${esc(a.symbol)}</a> ·
+    <a target="_blank" rel="noopener" href="https://www.geckoterminal.com/solana/tokens/${esc(b.address)}">Verify ${esc(b.symbol)}</a> (GeckoTerminal / CoinGecko)</div>`;
+   animateCard(wait); askBtn.disabled=false; chat.scrollTop=chat.scrollHeight; return;
+  }
   const resolved=await resolveInputLive(text);
   if(!resolved){wait.innerHTML='No Solana token found for that ticker/name on CoinGecko. Try another spelling, or paste the mint address.';askBtn.disabled=false;return}
   wait.innerHTML='<span class="typing"><i></i><i></i><i></i></span> Fetching live CoinGecko onchain data…';
